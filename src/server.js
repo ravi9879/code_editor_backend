@@ -11,7 +11,17 @@ import analysisRoutes from './routes/analysis.js';
 // import dy from 'body-parser';
 
 const app = express();
-const MONGODB_URI = "mongodb+srv://ravigupta77389:Ravi500@ravip.d9vmqop.mongodb.net/?retryWrites=true&w=majority&appName=ravip";
+
+const mURL = "mongodb+srv://ravigupta77389:Ravi500@ravip.d9vmqop.mongodb.net/?retryWrites=true&w=majority&appName=ravip"  ;
+const mconnect = () => {
+    if (mongoose.connect(mURL)) {
+        console.log("connected");
+    }
+    else {
+        console.log("not connected");
+    }
+}
+
 const port = 8000;
 const execFileAsync = promisify(execFile);
 const CLIENT_ORIGIN ='http://localhost:5173';
@@ -74,14 +84,6 @@ app.use((error, _request, response, _next) => {
   console.error(error);
   response.status(500).json({ error: 'Unexpected server error' });
 });
-
-if (MONGODB_URI) {
-  mongoose.connect(MONGODB_URI)
-    .then(() => console.log('Connected to MongoDB'))
-    .catch((error) => console.error('MongoDB connection failed:', error.message));
-} else {
-  console.log('MONGODB_URI is not set; starting without database persistence.');
-}
 
 app.get('/', (_request, response) => {
   response.send('Hello from the backend!');
