@@ -8,14 +8,21 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import analysisRoutes from './routes/analysis.js';
- 
+import dy from 'body-parser';
+
 const app = express();
 const MONGODB_URI = "mongodb+srv://ravigupta77389:Ravi500@ravip.d9vmqop.mongodb.net/?retryWrites=true&w=majority&appName=ravip";
 const port = 8000;
 const execFileAsync = promisify(execFile);
 const CLIENT_ORIGIN ='http://localhost:5173';
 
-app.use(cors({ origin: CLIENT_ORIGIN.split(',') || true }));
+app.use(cors());
+app.use(dy.json());
+app.use(dy.urlencoded({ extended: true }));
+
+
+
+// app.use(cors({ origin: CLIENT_ORIGIN.split(',') || true }));
 app.use(express.json({ limit: '1mb' }));
 app.get('/api/health', (_request, response) => {
   response.json({ status: 'ok', database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected' });
