@@ -1,11 +1,24 @@
 export function analyzeCode(code, language) {
   const lines = code.split('\n');
-  const nestedLoopMatch = code.match(/\b(for|while)\s*\([^)]*\)[^{]*\{[\s\S]{0,1200}?\b(for|while)\s*\(/);
-  const loopCount = (code.match(/\b(for|while)\s*\(/g) || []).length;
+  const pythonLoopLines = language === 'python'
+    ? [...code.matchAll(/^(\s*)(?:for\b.*\bin\b|while\b.*:)/gm)]
+    : [];
+  const nestedLoopMatch = language === 'python'
+    ? pythonLoopLines.some((match, index) =>
+      pythonLoopLines.slice(index + 1).some((nextMatch) =>
+        nextMatch[1].length > match[1].length,
+      ),
+    )
+    : code.match(/\b(for|while)\s*\([^)]*\)[^{]*\{[\s\S]{0,1200}?\b(for|while)\s*\(/);
+  const loopCount = language === 'python'
+    ? pythonLoopLines.length
+    : (code.match(/\b(for|while)\s*\(/g) || []).length;
   const issues = [];
 
   if (nestedLoopMatch) {
-    const offset = code.indexOf(nestedLoopMatch[0]);
+    const offset = language === 'python'
+      ? code.indexOf(pythonLoopLines[0][0])
+      : code.indexOf(nestedLoopMatch[0]);
     issues.push({
       severity: 'high',
       title: 'Nested iteration detected',
