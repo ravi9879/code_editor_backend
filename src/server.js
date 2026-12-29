@@ -22,6 +22,8 @@ const mconnect = () => {
     }
 }
 
+mconnect();
+
 const port = 8000;
 const execFileAsync = promisify(execFile);
 const CLIENT_ORIGIN ='http://localhost:5173';
